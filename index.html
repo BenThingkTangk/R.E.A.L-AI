@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R.E.A.L Ecosystem - Interactive Investor Map</title>
+    <style>
+        :root {
+            --color-clinical: #10b981;
+            --color-tech: #3b82f6;
+            --color-enterprise: #f59e0b;
+            --color-kentucky: #059669;
+            --color-core: #8b5cf6;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-light: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-light);
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+        }
+
+        .revenue-banner {
+            background: linear-gradient(135deg, #059669, #10b981);
+            padding: 20px 40px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .revenue-banner h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .ecosystem-viz {
+            position: relative;
+            height: 800px;
+            margin: 40px 0;
+        }
+
+        .core-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--color-core), #a78bfa);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(139, 92, 246, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .core-hub:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 80px rgba(139, 92, 246, 0.7);
+        }
+
+        .orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px dashed rgba(148, 163, 184, 0.2);
+            border-radius: 50%;
+        }
+
+        .orbit-1 { width: 350px; height: 350px; }
+        .orbit-2 { width: 500px; height: 500px; }
+        .orbit-3 { width: 650px; height: 650px; }
+        .orbit-4 { width: 780px; height: 780px; }
+
+        .node {
+            position: absolute;
+            width: 140px;
+            padding: 15px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .node:hover {
+            transform: scale(1.15);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            z-index: 50;
+        }
+
+        .node-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .node-revenue {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .node-clinical { border-color: var(--color-clinical); }
+        .node-tech { border-color: var(--color-tech); }
+        .node-enterprise { border-color: var(--color-enterprise); }
+        .node-kentucky { border-color: var(--color-kentucky); }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .phase-timeline {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            margin: 40px 0;
+        }
+
+        .phase-row {
+            display: grid;
+            grid-template-columns: 150px 1fr 150px;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+            align-items: center;
+        }
+
+        .phase-row:last-child {
+            border-bottom: none;
+        }
+
+        .phase-label {
+            font-weight: 600;
+            color: var(--color-tech);
+        }
+
+        .phase-milestone {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .phase-revenue {
+            text-align: right;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 60px 0;
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.3);
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .cta-section p {
+            font-size: 1.25rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: white;
+            color: #3b82f6;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+        }
+
+        .info-panel {
+            position: fixed;
+            right: -400px;
+            top: 20px;
+            width: 380px;
+            max-height: 90vh;
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .info-panel.active {
+            right: 20px;
+        }
+
+        .close-panel {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        .info-panel h3 {
+            margin-bottom: 15px;
+            color: var(--color-tech);
+        }
+
+        .info-panel p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .ecosystem-viz {
+                height: 600px;
+            }
+
+            .node {
+                width: 100px;
+                padding: 10px;
+                font-size: 0.75rem;
+            }
+
+            .core-hub {
+                width: 140px;
+                height: 140px;
+                font-size: 1rem;
+            }
+
+            .phase-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .phase-revenue {
+                text-align: left;
+            }
+
+            .info-panel {
+                width: 90%;
+                right: -100%;
+            }
+
+            .info-panel.active {
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>R.E.A.L ECOSYSTEM</h1>
+        <p>Real PT &amp; Wellness — AI-Powered National Regenerative Health Platform</p>
+    </div>
+
+    <div class="revenue-banner">
+        <h2>$5M → $750M+ Revenue Trajectory</h2>
+        <p>Multi-billion dollar exit potential in 5-7 years</p>
+    </div>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card" style="border-left-color: var(--color-tech);">
+                <div class="stat-number">$2-5M</div>
+                <div class="stat-label">Series Seed Raise</div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--color-clinical);">
+                <div class="stat-number">$20-30M</div>
+                <div class="stat-label">Pre-Money Valuation</div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--color-enterprise);">
+                <div class="stat-number">$74-213M</div>
+                <div class="stat-label">Year 3 Revenue Projection</div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--color-kentucky);">
+                <div class="stat-number">$1.2-2.5B</div>
+                <div class="stat-label">10-Year Exit Potential</div>
+            </div>
+        </div>
+
+        <h2 style="text-align: center; margin: 60px 0 30px;">Interactive Ecosystem Map</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 40px;">Click any node to learn more about revenue streams and strategic value</p>
+
+        <div class="ecosystem-viz">
+            <div class="orbit orbit-1"></div>
+            <div class="orbit orbit-2"></div>
+            <div class="orbit orbit-3"></div>
+            <div class="orbit orbit-4"></div>
+
+            <div class="core-hub" onclick="showInfo('core')">
+                R.E.A.L<br>PLATFORM
+            </div>
+
+            <!-- Inner Ring - Clinical Operations -->
+            <div class="node node-clinical" style="top: 10%; left: 50%; transform: translateX(-50%);" onclick="showInfo('greenville')">
+                <div class="node-title">Greenville Flagship</div>
+                <div class="node-revenue">$4.7-7.1M Y1</div>
+            </div>
+
+            <div class="node node-clinical" style="top: 50%; right: 5%;" onclick="showInfo('network')">
+                <div class="node-title">50-State Network</div>
+                <div class="node-revenue">Directory + AI</div>
+            </div>
+
+            <div class="node node-clinical" style="bottom: 10%; left: 50%; transform: translateX(-50%);" onclick="showInfo('vets')">
+                <div class="node-title">KY HBOT Vets</div>
+                <div class="node-revenue">$1.5M thru 2028</div>
+            </div>
+
+            <div class="node node-clinical" style="top: 50%; left: 5%;" onclick="showInfo('quantum')">
+                <div class="node-title">South Burlington</div>
+                <div class="node-revenue">$5M NSF Grant</div>
+            </div>
+
+            <!-- Second Ring - Technology Platform -->
+            <div class="node node-tech" style="top: 15%; left: 20%;" onclick="showInfo('clinix')">
+                <div class="node-title">Clinix AI SaaS</div>
+                <div class="node-revenue">$11-17M/yr</div>
+            </div>
+
+            <div class="node node-tech" style="top: 15%; right: 20%;" onclick="showInfo('realcost')">
+                <div class="node-title">RealCost Plus Rx</div>
+                <div class="node-revenue">$20M/yr scale</div>
+            </div>
+
+            <div class="node node-tech" style="bottom: 15%; left: 20%;" onclick="showInfo('billing')">
+                <div class="node-title">5% Master Billing</div>
+                <div class="node-revenue">vs 7-9% industry</div>
+            </div>
+
+            <div class="node node-tech" style="bottom: 15%; right: 20%;" onclick="showInfo('pharma')">
+                <div class="node-title">Pharma RWE Data</div>
+                <div class="node-revenue">$5-20M/yr</div>
+            </div>
+
+            <!-- Third Ring - Enterprise Partnerships -->
+            <div class="node node-enterprise" style="top: 22%; left: 10%;" onclick="showInfo('owensboro')">
+                <div class="node-title">Owensboro Health</div>
+                <div class="node-revenue">$5M/yr</div>
+            </div>
+
+            <div class="node node-enterprise" style="top: 22%; right: 10%;" onclick="showInfo('cvs')">
+                <div class="node-title">CVS Health</div>
+                <div class="node-revenue">Strategic Partner</div>
+            </div>
+
+            <div class="node node-enterprise" style="bottom: 22%; left: 10%;" onclick="showInfo('hca')">
+                <div class="node-title">HCA Healthcare</div>
+                <div class="node-revenue">$75-190M/yr</div>
+            </div>
+
+            <div class="node node-enterprise" style="bottom: 22%; right: 10%;" onclick="showInfo('upmc')">
+                <div class="node-title">UPMC</div>
+                <div class="node-revenue">$32-34M/yr</div>
+            </div>
+
+            <!-- Outer Ring - Kentucky Engine -->
+            <div class="node node-kentucky" style="top: 5%; left: 30%;" onclick="showInfo('realeco')">
+                <div class="node-title">REALECO 2.0</div>
+                <div class="node-revenue">$128M/yr x 5</div>
+            </div>
+
+            <div class="node node-kentucky" style="top: 5%; right: 30%;" onclick="showInfo('rise')">
+                <div class="node-title">RISE Interactive</div>
+                <div class="node-revenue">$253M stack</div>
+            </div>
+
+            <div class="node node-kentucky" style="top: 35%; left: 2%;" onclick="showInfo('methane')">
+                <div class="node-title">Methane Harvester</div>
+                <div class="node-revenue">$9.45M/yr</div>
+            </div>
+
+            <div class="node node-kentucky" style="top: 65%; left: 2%;" onclick="showInfo('datacenter')">
+                <div class="node-title">Landfill Data Ctr</div>
+                <div class="node-revenue">$48M/yr</div>
+            </div>
+
+            <div class="node node-kentucky" style="bottom: 5%; left: 30%;" onclick="showInfo('bioplastics')">
+                <div class="node-title">PHA Bioplastics</div>
+                <div class="node-revenue">$660M Y3</div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--color-clinical);"></div>
+                <span>Clinical Operations</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--color-tech);"></div>
+                <span>Technology Platform</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--color-enterprise);"></div>
+                <span>Enterprise Partnerships</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--color-kentucky);"></div>
+                <span>Kentucky Engine</span>
+            </div>
+        </div>
+
+        <div class="phase-timeline">
+            <h2 style="margin-bottom: 30px; text-align: center;">4-Phase Revenue Roadmap</h2>
+            
+            <div class="phase-row">
+                <div class="phase-label">Phase 1<br><small style="color: var(--text-muted);">0-6 months</small></div>
+                <div class="phase-milestone">Greenville operational + Clinix AI beta deployed</div>
+                <div class="phase-revenue" style="color: var(--color-clinical);">$5.0-7.9M</div>
+            </div>
+
+            <div class="phase-row">
+                <div class="phase-label">Phase 2<br><small style="color: var(--text-muted);">6-18 months</small></div>
+                <div class="phase-milestone">Regional health system signed + 25+ clinic subscriptions</div>
+                <div class="phase-revenue" style="color: var(--color-tech);">$10-55M</div>
+            </div>
+
+            <div class="phase-row">
+                <div class="phase-label">Phase 3<br><small style="color: var(--text-muted);">18-36 months</small></div>
+                <div class="phase-milestone">National enterprise partnerships (HCA or UPMC pilot)</div>
+                <div class="phase-revenue" style="color: var(--color-enterprise);">$117-257M</div>
+            </div>
+
+            <div class="phase-row">
+                <div class="phase-label">Phase 4<br><small style="color: var(--text-muted);">Year 2-3+</small></div>
+                <div class="phase-milestone">REALECO federal funding + full ecosystem activation</div>
+                <div class="phase-revenue" style="color: var(--color-kentucky);">$185-750M+</div>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <h2>Join the R.E.A.L Revolution</h2>
+            <p>We're building the AI-powered operating system for outpatient care</p>
+            <a href="mailto:contact@example.com" class="btn">Schedule Investor Call</a>
+        </div>
+    </div>
+
+    <div class="info-panel" id="infoPanel">
+        <button class="close-panel" onclick="closeInfo()">×</button>
+        <div id="infoPanelContent">
+            <h3>Select a node to learn more</h3>
+            <p>Click any component in the ecosystem to see detailed revenue projections and strategic value.</p>
+        </div>
+    </div>
+
+    <script>
+        const nodeInfo = {
+            core: {
+                title: 'R.E.A.L Platform Core',
+                content: `
+                    <h3>The AI-Powered Operating System for Outpatient Care</h3>
+                    <p><strong>Core Value Proposition:</strong> R.E.A.L isn't a clinic network. It's an AI platform that proves itself through a live clinic network, then licenses to regional and national health systems.</p>
+                    
+                    <p><strong>7 Revenue Streams:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted);">
+                        <li>Clinical Operations</li>
+                        <li>Clinix AI SaaS</li>
+                        <li>RealCost Plus Rx</li>
+                        <li>Pharma RWE Data</li>
+                        <li>Enterprise Platform</li>
+                        <li>Operator-Equity</li>
+                        <li>REALECO Participation</li>
+                    </ul>
+                    
+                    <p><strong>Growth Strategy:</strong> Land-and-expand model. Start with Greenville proof points, expand to regional health systems, scale to national enterprise.</p>
+                    
+                    <p style="margin-top: 20px; padding: 15px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 3px solid #3b82f6;">
+                        <strong>Investment Ask:</strong> $2-5M Series Seed at $20-30M pre-money valuation
+                    </p>
+                `
+            },
+            greenville: {
+                title: 'Greenville HUBZone Flagship',
+                content: `
+                    <h3>Greenville HUBZone Flagship</h3>
+                    <p><strong>Revenue:</strong> $4.7-7.1M Year 1</p>
+                    <p><strong>Format:</strong> 2,500 SF clinic + 6 mobile PT vans</p>
+                    
+                    <p><strong>Revenue Breakdown:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Clinical PT (6 vans): $1.3-1.8M</li>
+                        <li>RRG Stem Cells: $800K-1M</li>
+                        <li>HBOT/Red Light/Recovery: $350-600K</li>
+                        <li>Mobile Events: $300-450K</li>
+                        <li>IV/Peptides: $150-300K</li>
+                        <li>Real Fresh Nutrition: $200-350K</li>
+                        <li>YStrap Chiro: $200-267K</li>
+                        <li>Retail/Wearables: $200-300K</li>
+                    </ul>
+                    
+                    <p><strong>Strategic Value:</strong> Every patient encounter = Clinix AI demo. Greenville generates the proof data for Owensboro Health pitch.</p>
+                    
+                    <p><strong>Capital Deployed:</strong> $25K cash + financed equipment (HBOT, Dahlia, gym, pool, red light)</p>
+                `
+            },
+            clinix: {
+                title: 'Clinix AI SaaS Platform',
+                content: `
+                    <h3>Clinix AI SaaS Platform</h3>
+                    <p><strong>Revenue Potential:</strong> $11-17M/yr at 100 clinics</p>
+                    <p><strong>Pricing:</strong> $500-1,000/mo per clinic + 5% of collections</p>
+                    
+                    <p><strong>Value Proposition:</strong></p>
+                    <p>For the same price clinics pay billing companies today (or less), they get AI documentation that cuts charting time in half, automated coding that reduces denials, and pharmacy routing that saves patients money.</p>
+                    
+                    <p><strong>Competitive Advantage:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Traditional billing: 7-9% of collections, billing only</li>
+                        <li>R.E.A.L model: 5% of collections, billing + AI + pharmacy</li>
+                        <li>Result: 40%+ cost savings + 3x the value</li>
+                    </ul>
+                    
+                    <p><strong>Gross Margin:</strong> 80-85% (SaaS economics)</p>
+                    
+                    <p><strong>Technology Partner:</strong> Built on Antimatter AI quantum/AI infrastructure</p>
+                `
+            },
+            realcost: {
+                title: 'RealCost Plus Rx Engine',
+                content: `
+                    <h3>RealCost Plus Rx Platform</h3>
+                    <p><strong>Revenue at Scale:</strong> $20M/yr (5% of $400M routed)</p>
+                    <p><strong>Model:</strong> Pharmacy routing intelligence bundled with Clinix AI</p>
+                    
+                    <p><strong>How It Works:</strong></p>
+                    <p>RealCost Plus Rx automatically routes every prescription to the lowest-cost provider across Cost Plus Drugs, CVS Caremark, SmithRx, and Amazon Pharmacy. Patient saves money, R.E.A.L earns 5% platform fee.</p>
+                    
+                    <p><strong>Strategic Moat:</strong></p>
+                    <p>CVS Health sees R.E.A.L as the AI layer driving patients to CVS stores while transparently comparing Cost Plus Drugs. Win-win alignment for potential strategic investment from CVS Health Ventures.</p>
+                    
+                    <p><strong>Gross Margin:</strong> 60-70%</p>
+                    
+                    <p><strong>Scale Timeline:</strong> Bundled Year 1, separate platform fees Year 2-3</p>
+                `
+            },
+            pharma: {
+                title: 'Pharmaceutical RWE Data Licensing',
+                content: `
+                    <h3>Pharma RWE Data Licensing</h3>
+                    <p><strong>Revenue Potential:</strong> $5-20M/yr at scale</p>
+                    <p><strong>Model:</strong> De-identified structured encounter data → pharma companies</p>
+                    
+                    <p><strong>Market Gap:</strong></p>
+                    <p>Outpatient MSK/neuro real-world evidence is a documented pharma gap. R.E.A.L's Clinix AI-structured data fills that gap with HIPAA-compliant de-identified datasets.</p>
+                    
+                    <p><strong>Revenue Model:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Per-dataset licensing: $500K-5M</li>
+                        <li>Cohort recruitment fees: $2-10K per patient</li>
+                        <li>Annual data partnership agreements</li>
+                    </ul>
+                    
+                    <p><strong>Competitive Advantage:</strong> 100 clinics x 2 years = 200,000+ structured encounters. No competitor has this dataset.</p>
+                    
+                    <p><strong>IP Ownership:</strong> 60/40 or 70/30 split (Antimatter AI owns tech, R.E.A.L owns clinical data source)</p>
+                    
+                    <p><strong>Gross Margin:</strong> 75-85%</p>
+                `
+            },
+            hca: {
+                title: 'HCA Healthcare Enterprise Partnership',
+                content: `
+                    <h3>HCA Healthcare Integration</h3>
+                    <p><strong>Revenue Potential:</strong> $75-190M/yr</p>
+                    <p><strong>Target:</strong> 2-5% of $75.6B outpatient book at 5% billing fee</p>
+                    
+                    <p><strong>Deployment Scale:</strong></p>
+                    <p>HCA operates 2,500+ outpatient facilities across 20 states. Even a 10% pilot (250 facilities) generates $7.5-19M/yr revenue.</p>
+                    
+                    <p><strong>Sales Cycle:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Phase 1: Greenville generates 6-month proof data</li>
+                        <li>Phase 2: Owensboro Health regional validation</li>
+                        <li>Phase 3: HCA pilot with proof points</li>
+                    </ul>
+                    
+                    <p><strong>Pitch:</strong> "Here's 100 clinics already using it with documented 40% time savings and 5% denial rate. We can deploy at your 2,500 facilities tomorrow."</p>
+                    
+                    <p><strong>Timeline:</strong> Pilot launch Year 2, scale deployment Year 3-4</p>
+                    
+                    <p><strong>Gross Margin:</strong> 70-80% (enterprise software licensing)</p>
+                `
+            },
+            realeco: {
+                title: 'REALECO 2.0 Federal Funding',
+                content: `
+                    <h3>REALECO 2.0 Kentucky Regenerative Engine</h3>
+                    <p><strong>Total Funding:</strong> ~$128.25M/yr x 5 years federal/state grants</p>
+                    <p><strong>R.E.A.L Share:</strong> 10-20% consulting/tech fees = $12.8-25.6M/yr</p>
+                    
+                    <p><strong>Programs Included:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>NSF Quantum Infrastructure (urgent: 3-week deadline)</li>
+                        <li>RISE Interactive / Silicon Holler ($253M stack)</li>
+                        <li>White Plains Methane Harvester</li>
+                        <li>Landfill Data Center</li>
+                        <li>PHA Bioplastics Empire</li>
+                    </ul>
+                    
+                    <p><strong>R.E.A.L's Role:</strong></p>
+                    <p>Antimatter AI platform positioned as "core data/modeling/optimization layer" across Kentucky regenerative infrastructure. Technology licensing + consulting fees for AI-driven optimization.</p>
+                    
+                    <p style="margin-top: 20px; padding: 15px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border-left: 3px solid #ef4444;">
+                        <strong>🚨 URGENT:</strong> NSF application deadline in 3 weeks. Need technical narrative from Antimatter AI immediately.
+                    </p>
+                `
+            },
+            owensboro: {
+                title: 'Owensboro Health System',
+                content: `
+                    <h3>Owensboro Health System Pilot</h3>
+                    <p><strong>Revenue Potential:</strong> Up to $5M/yr</p>
+                    <p><strong>Book of Business:</strong> $1-1.6B regional health system</p>
+                    
+                    <p><strong>Strategic Value:</strong></p>
+                    <p>Owensboro Health is the Phase 2 proof point. Regional health system validation enables national enterprise sales (HCA, UPMC, CVS).</p>
+                    
+                    <p><strong>Pitch Requirements:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>6 months of Greenville operational data</li>
+                        <li>Documented 40% time savings for providers</li>
+                        <li>&lt;5% denial rate improvement</li>
+                        <li>Patient satisfaction scores</li>
+                        <li>Cost savings case studies</li>
+                    </ul>
+                    
+                    <p><strong>Timeline:</strong> Pitch ready Q3 2026 (after 6 months Greenville operation)</p>
+                    
+                    <p><strong>Deployment Model:</strong> Clinix AI + RealCost Plus Rx at 5% billing vs 7-9% current</p>
+                `
+            },
+            cvs: {
+                title: 'CVS Health Ventures Partnership',
+                content: `
+                    <h3>CVS Health Ecosystem Partnership</h3>
+                    <p><strong>Partnership Layers:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>CVS Pharmacy (co-location, pharmacy routing)</li>
+                        <li>CVS Caremark (PBM integration)</li>
+                        <li>Aetna (insurance network)</li>
+                        <li>CVS Health Ventures (potential strategic investment)</li>
+                        <li>MinuteClinic (clinic network integration opportunity)</li>
+                    </ul>
+                    
+                    <p><strong>Strategic Alignment:</strong></p>
+                    <p>CVS sees R.E.A.L as transparent pharmacy routing layer that drives traffic to CVS stores while comparing Cost Plus Drugs. Win-win: patients save money, CVS gains volume.</p>
+                    
+                    <p><strong>Greenville Validation:</strong></p>
+                    <p>Greenville clinic co-located next to CVS Pharmacy. Every prescription routed = live proof point for CVS partnership pitch.</p>
+                    
+                    <p><strong>Investment Opportunity:</strong></p>
+                    <p>CVS Health Ventures strategic investment in Series A ($15-30M) would accelerate national pharmacy routing deployment.</p>
+                    
+                    <p><strong>Timeline:</strong> Introduction Q3-Q4 2026 after Greenville proof data</p>
+                `
+            },
+            upmc: {
+                title: 'UPMC Integration',
+                content: `
+                    <h3>UPMC Healthcare Integration</h3>
+                    <p><strong>Revenue Potential:</strong> $32-34M/yr</p>
+                    <p><strong>Model:</strong> 2% of $32-34B book of business at 5% billing</p>
+                    
+                    <p><strong>UPMC Unique Advantage:</strong></p>
+                    <p>UPMC operates as both provider AND payer (insurance). RealCost Plus Rx pharmacy routing saves money for UPMC insurance while improving patient satisfaction.</p>
+                    
+                    <p><strong>Competitive Positioning:</strong></p>
+                    <p>Unlike HCA (provider-only), UPMC benefits from cost savings on both provider operations AND insurance claims. Double value proposition.</p>
+                    
+                    <p><strong>Sales Cycle:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Phase 2: Regional health system validation (Owensboro)</li>
+                        <li>Phase 3: UPMC or HCA pilot (competitive pitch)</li>
+                        <li>Advantage: Jon's existing UPMC relationships</li>
+                    </ul>
+                    
+                    <p><strong>Timeline:</strong> Pilot launch 18-36 months, scale deployment Year 3-4</p>
+                `
+            },
+            billing: {
+                title: '5% Master Billing Model',
+                content: `
+                    <h3>5% Master Billing Disruption</h3>
+                    <p><strong>Industry Standard:</strong> 7-9% of collections</p>
+                    <p><strong>R.E.A.L Model:</strong> 5% of collections + AI documentation + pharmacy routing</p>
+                    
+                    <p><strong>Value Proposition:</strong></p>
+                    <p>Clinics pay LESS than current billing companies while getting 3x the value: AI documentation, automated coding, pharmacy savings, denial management.</p>
+                    
+                    <p><strong>Revenue at Scale:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>50 clinics @ $2M collections each = $5M/yr billing revenue</li>
+                        <li>100 clinics @ $2M collections each = $10M/yr billing revenue</li>
+                        <li>Enterprise (HCA 250 facilities @ $10M avg) = $125M/yr billing revenue</li>
+                    </ul>
+                    
+                    <p><strong>Competitive Moat:</strong></p>
+                    <p>No billing company offers AI documentation. No AI documentation company offers pharmacy routing. No pharmacy routing company offers 5% billing. R.E.A.L bundles all three.</p>
+                    
+                    <p><strong>Margin:</strong> 60-75% gross margin (software-enabled services)</p>
+                `
+            },
+            network: {
+                title: '50-State PT/HBOT Directory',
+                content: `
+                    <h3>50-State PT/HBOT Network Directory</h3>
+                    <p><strong>Asset:</strong> Complete directory of PT and HBOT clinics across all 50 states</p>
+                    <p><strong>Feature:</strong> AI chat + billing features powered by Antimatter AI</p>
+                    
+                    <p><strong>Strategic Value:</strong></p>
+                    <p>Directory becomes lead generation engine for Clinix AI sales. Every clinic in directory = potential subscription customer.</p>
+                    
+                    <p><strong>Engagement Layer:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>AI chat helps patients find nearest clinic</li>
+                        <li>AI chat routes to clinic-specific contact</li>
+                        <li>Billing features demo value of Clinix AI</li>
+                        <li>Clinic owners see proof of AI value in real-time</li>
+                    </ul>
+                    
+                    <p><strong>Revenue Model:</strong></p>
+                    <p>Free directory access → AI engagement → Clinix AI subscription conversion</p>
+                    
+                    <p><strong>Timeline:</strong> Upload Phase 2 (6-18 months)</p>
+                `
+            },
+            vets: {
+                title: 'KY HBOT Veterans Program',
+                content: `
+                    <h3>Kentucky HBOT for Veterans</h3>
+                    <p><strong>Revenue:</strong> $1.5M through 2028</p>
+                    <p><strong>Status:</strong> Awaiting written confirmation</p>
+                    
+                    <p><strong>Program Structure:</strong></p>
+                    <p>Kentucky state funding for HBOT treatments for veterans with TBI, PTSD, and other service-related conditions. Greenville clinic receives referrals directly from VA.</p>
+                    
+                    <p><strong>Strategic Value:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Guaranteed revenue stream for Greenville HBOT</li>
+                        <li>Veterans = high-value proof points for outcomes data</li>
+                        <li>State partnership validates clinic quality</li>
+                        <li>Model replicable in other states</li>
+                    </ul>
+                    
+                    <p><strong>Expansion Opportunity:</strong></p>
+                    <p>Identify similar state-funded HBOT programs in other states. Each state = additional $500K-1.5M/yr revenue.</p>
+                    
+                    <p style="margin-top: 20px; padding: 15px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border-left: 3px solid #ef4444;">
+                        <strong>Action Required:</strong> Secure written confirmation this week
+                    </p>
+                `
+            },
+            quantum: {
+                title: 'South Burlington Quantum Flagship',
+                content: `
+                    <h3>South Burlington Quantum-Enabled Clinic</h3>
+                    <p><strong>Funding Target:</strong> $5M NSF Smart Health grant</p>
+                    <p><strong>Vision:</strong> First quantum-enabled regenerative health intelligence platform in US</p>
+                    
+                    <p><strong>Technology Integration:</strong></p>
+                    <p>South Burlington clinic serves as live deployment platform for Antimatter AI quantum computing applications in healthcare:</p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Quantum-enhanced medical imaging analysis</li>
+                        <li>Real-time treatment optimization algorithms</li>
+                        <li>Predictive health modeling</li>
+                        <li>Advanced genomics integration with RRG.bio</li>
+                    </ul>
+                    
+                    <p><strong>Strategic Value:</strong></p>
+                    <p>NSF grant validates R.E.A.L + Antimatter AI technology partnership at federal level. Positions R.E.A.L as quantum healthcare pioneer.</p>
+                    
+                    <p><strong>Timeline:</strong> Grant application Phase 2 (6-18 months)</p>
+                `
+            },
+            rise: {
+                title: 'RISE Interactive / Silicon Holler',
+                content: `
+                    <h3>RISE Interactive & Silicon Holler</h3>
+                    <p><strong>Total Capital Stack:</strong> $253M</p>
+                    <p><strong>Private Investment:</strong> $25.3M</p>
+                    <p><strong>Facilities:</strong> 9 campuses, 530 jobs</p>
+                    
+                    <p><strong>Integration with R.E.A.L:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Akamai Edge Console deployment (Antimatter AI infrastructure)</li>
+                        <li>Thingk Tangk / HumanOS alignment (wellness data layer)</li>
+                        <li>VR/gaming wellness integration opportunities</li>
+                        <li>Regional job creation + healthcare access</li>
+                    </ul>
+                    
+                    <p><strong>Technology Synergy:</strong></p>
+                    <p>RISE Interactive campuses become deployment sites for R.E.A.L wellness programs, VR rehabilitation tools, and Antimatter AI edge computing demonstrations.</p>
+                    
+                    <p><strong>Timeline:</strong> Governor proposal, Year 2-3+ deployment</p>
+                `
+            },
+            methane: {
+                title: 'White Plains Methane Harvester',
+                content: `
+                    <h3>White Plains Methane Harvester</h3>
+                    <p><strong>Revenue:</strong> $9.45M/yr (16MW power generation)</p>
+                    <p><strong>Capital Required:</strong> $15.24M</p>
+                    
+                    <p><strong>Model:</strong></p>
+                    <p>Phase 1A renewable power generation from landfill methane. 99-year ground lease with Kentucky. Powers downstream data center for AI/bitcoin operations.</p>
+                    
+                    <p><strong>R.E.A.L Integration:</strong></p>
+                    <p>Antimatter AI provides data/modeling/optimization layer for maximum methane capture efficiency and power generation optimization.</p>
+                    
+                    <p><strong>Technology Fee:</strong></p>
+                    <p>10-15% of $9.45M/yr = $945K-1.4M/yr consulting/technology revenue for R.E.A.L platform participation</p>
+                    
+                    <p><strong>Timeline:</strong> Engineering phase, operational Year 2-3+</p>
+                `
+            },
+            datacenter: {
+                title: 'Landfill Data Center',
+                content: `
+                    <h3>Landfill Data Center</h3>
+                    <p><strong>Revenue:</strong> $48M/yr (8MW colocation)</p>
+                    <p><strong>Capital Required:</strong> $16.4M + equity</p>
+                    
+                    <p><strong>Revenue Breakdown:</strong></p>
+                    <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+                        <li>Bitcoin mining: $33.6M/yr</li>
+                        <li>AI GPU colocation: $14.4M/yr</li>
+                    </ul>
+                    
+                    <p><strong>Antimatter AI Synergy:</strong></p>
+                    <p>Data center hosts Antimatter AI inference workloads for Clinix AI platform. R.E.A.L gets discounted GPU compute, data center gets anchor tenant.</p>
+                    
+                    <p><strong>Technology Fee:</strong></p>
+                    <p>10% of $48M/yr = $4.8M/yr platform optimization revenue for R.E.A.L/Antimatter AI</p>
+                    
+                    <p><strong>Dependency:</strong> Requires methane harvester operational first (renewable power source)</p>
+                    
+                    <p><strong>Timeline:</strong> Year 2-3+ (dependent on #19)</p>
+                `
+            },
+            bioplastics: {
+                title: 'PHA Bioplastics Empire',
+                content: `
+                    <h3>PHA Bioplastics Manufacturing</h3>
+                    <p><strong>Revenue Target:</strong> $660M Year 3</p>
+                    <p><strong>Capital Required:</strong> $10.1M (75% already funded)</p>
+                    
+                    <p><strong>Model:</strong></p>
+                    <p>Farm and forest waste → compostable bioplastics packaging. Target customers: Walmart, Hershey, Mars.</p>
+                    
+                    <p><strong>Partnership:</strong> Danimer Scientific partnership for PHA production technology</p>
+                    
+                    <p><strong>R.E.A.L Integration:</strong></p>
+                    <p>Antimatter AI provides supply chain optimization, waste-to-product modeling, and production efficiency algorithms.</p>
+                    
+                    <p><strong>Technology Fee:</strong></p>
+                    <p>5-10% of $660M/yr = $33-66M/yr consulting revenue potential (conservative: $10-20M/yr)</p>
+                    
+                    <p><strong>Strategic Value:</strong></p>
+                    <p>Demonstrates R.E.A.L/Antimatter AI platform applicability beyond healthcare into regenerative manufacturing.</p>
+                `
+            }
+        };
+
+        function showInfo(nodeId) {
+            const panel = document.getElementById('infoPanel');
+            const content = document.getElementById('infoPanelContent');
+            const info = nodeInfo[nodeId];
+            
+            if (info) {
+                content.innerHTML = info.content;
+                panel.classList.add('active');
+            }
+        }
+
+        function closeInfo() {
+            const panel = document.getElementById('infoPanel');
+            panel.classList.remove('active');
+        }
+
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('infoPanel');
+            if (!panel.contains(e.target) && !e.target.closest('.node') && !e.target.closest('.core-hub')) {
+                closeInfo();
+            }
+        });
+    </script>
+</body>
+</html>
